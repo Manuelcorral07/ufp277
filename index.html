@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>UFP 277 · Material Distribution</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#1a2744;--navy2:#243460;
+  --green:#2d8653;--green-l:#3aa86a;--green-bg:#e8f5ee;
+  --red:#c0392b;--red-bg:#fdecea;
+  --g50:#f7f8fa;--g100:#f0f2f5;--g200:#e4e7ec;--g300:#cdd2da;
+  --g400:#9ca3af;--g600:#6b7280;--g800:#374151;
+  --white:#fff;
+  --sh-lg:0 16px 48px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.06);
+  --sh-md:0 4px 16px rgba(0,0,0,.09);
+  --r:14px;--rsm:10px;--rxs:7px;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--g100);color:var(--navy);}
+.screen{display:none;min-height:100vh;}.screen.active{display:flex;}
+#login-screen{flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.25rem;background:#eef0f4;}
+.brand{text-align:center;margin-bottom:2.25rem;}
+.brand-eyebrow{font-size:10.5px;letter-spacing:.2em;color:var(--g600);font-weight:500;text-transform:uppercase;margin-bottom:.45rem;}
+.brand-title{font-size:58px;font-weight:600;color:var(--navy);line-height:1;letter-spacing:-2px;}
+.brand-title span{color:var(--green);}
+.brand-sub{font-size:12.5px;color:var(--g600);margin-top:.55rem;letter-spacing:.04em;}
+.login-card{background:var(--white);border-radius:20px;box-shadow:var(--sh-lg);padding:2rem 1.75rem 2.25rem;width:100%;max-width:360px;}
+.card-label{font-size:11px;letter-spacing:.14em;color:var(--g400);font-weight:500;text-transform:uppercase;text-align:center;margin-bottom:1.1rem;}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem;}
+.role-btn{padding:15px 10px;border-radius:var(--rsm);border:1.5px solid var(--g200);background:var(--g50);color:var(--g600);font-family:'DM Sans',sans-serif;font-size:14.5px;font-weight:500;cursor:pointer;transition:all .18s;text-align:center;outline:none;}
+.role-btn:hover{border-color:var(--g300);background:var(--g100);color:var(--navy);}
+.role-btn.active{background:var(--navy);border-color:var(--navy);color:var(--white);}
+.name-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1.5rem;animation:fadeUp .22s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.name-btn{width:100%;padding:13px 16px;border-radius:var(--rsm);border:1.5px solid var(--g200);background:var(--g50);color:var(--g800);font-family:'DM Sans',sans-serif;font-size:14.5px;font-weight:400;cursor:pointer;text-align:left;transition:all .15s;outline:none;display:flex;align-items:center;gap:10px;}
+.name-btn:hover{border-color:var(--navy);background:var(--white);color:var(--navy);}
+.name-btn.selected{border-color:var(--navy);background:var(--navy);color:var(--white);}
+.name-btn .av{width:28px;height:28px;border-radius:50%;background:var(--g200);color:var(--g600);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.name-btn.selected .av{background:rgba(255,255,255,.2);color:var(--white);}
+.name-btn:hover:not(.selected) .av{background:var(--g300);color:var(--navy);}
+.other-input-wrap{display:none;margin-top:2px;}
+.other-input-wrap.visible{display:block;}
+.other-input{width:100%;padding:12px 14px;border-radius:var(--rsm);border:1.5px solid var(--navy);background:var(--white);color:var(--navy);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-top:6px;}
+.other-input::placeholder{color:var(--g400);}
+.continue-btn{width:100%;padding:14px;border-radius:var(--rsm);border:none;background:var(--green);color:var(--white);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:all .18s;outline:none;opacity:.4;pointer-events:none;}
+.continue-btn.ready{opacity:1;pointer-events:all;}
+.continue-btn.ready:hover{background:var(--green-l);}
+.continue-btn.ready:active{transform:scale(.98);}
+#dashboard-screen{flex-direction:column;background:var(--g100);}
+.dash-header{background:var(--navy);padding:.85rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.dash-brand-name{font-size:22px;font-weight:600;color:var(--white);letter-spacing:-.5px;}
+.dash-brand-name span{color:var(--green-l);}
+.dash-brand-sub{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase;}
+.dash-right{display:flex;align-items:center;gap:10px;}
+.dash-avatar{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+.dash-username{font-size:13px;color:rgba(255,255,255,.75);}
+.dash-role-tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;}
+.dash-role-tag.supervisor{background:rgba(45,134,83,.3);color:#6ee8a0;}
+.dash-role-tag.plater{background:rgba(255,255,255,.12);color:rgba(255,255,255,.65);}
+.signout-btn{background:none;border:none;color:rgba(255,255,255,.4);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;padding:4px 8px;border-radius:6px;transition:all .15s;}
+.signout-btn:hover{color:rgba(255,255,255,.75);background:rgba(255,255,255,.08);}
+.tab-bar{background:var(--white);border-bottom:1px solid var(--g200);padding:0 1.5rem;display:flex;flex-shrink:0;}
+.tab-btn{padding:13px 20px;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;color:var(--g400);border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;transition:all .15s;outline:none;margin-bottom:-1px;}
+.tab-btn:hover{color:var(--navy);}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--green);}
+.tab-panel{display:none;flex:1;overflow:hidden;}
+.tab-panel.active{display:flex;}
+#panel-assign{flex-direction:row;gap:0;height:calc(100vh - 108px);overflow:hidden;}
+.shop-floor{width:42%;flex-shrink:0;background:var(--white);border-right:1px solid var(--g200);padding:1rem 1.25rem;overflow:hidden;display:flex;flex-direction:column;}
+.shop-floor-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--g400);font-weight:500;margin-bottom:.6rem;}
+.floor-grid{display:grid;grid-template-columns:1fr 0.65fr 1fr;grid-template-rows:repeat(4,1fr);gap:10px;flex:1;align-items:stretch;justify-items:stretch;}
+.floor-table{width:100%;height:100%;border-radius:14px;border:2px solid var(--g300);background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;position:relative;user-select:none;}
+.floor-table.drop-hover{border-color:var(--green);background:var(--green-bg);transform:scale(1.05);}
+.floor-table.assigned{border-color:var(--green);background:var(--green-bg);}
+.floor-table.needs-job{border-color:var(--red);background:var(--red-bg);}
+.floor-table .tnum{font-size:22px;font-weight:600;color:var(--navy);line-height:1;}
+.floor-table .tjob{font-size:10px;color:var(--green);font-weight:500;margin-top:3px;text-align:center;line-height:1.2;padding:0 4px;}
+.floor-table .tplater{font-size:10px;color:var(--g600);text-align:center;margin-top:1px;}
+.floor-table.needs-job .tnum{color:var(--red);}
+.floor-table:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);}
+.job-form-panel{flex:1;padding:1rem 1.25rem;overflow-y:auto;background:var(--g50);}
+.form-title{font-size:12px;color:var(--g600);display:flex;align-items:center;gap:6px;margin-bottom:.75rem;}
+.form-cards-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;overflow-y:auto;}
+.form-card{background:var(--white);border-radius:var(--r);border:1.5px solid var(--g200);padding:.85rem;box-shadow:var(--sh-md);cursor:grab;transition:box-shadow .2s,transform .2s;user-select:none;display:flex;flex-direction:column;}
+.form-card:active{cursor:grabbing;}
+.form-card.dragging{box-shadow:0 20px 50px rgba(0,0,0,.18);transform:scale(1.03);opacity:.9;z-index:999;}
+.form-card.has-job{border-color:var(--green);}
+.card-num{font-size:10px;font-weight:600;color:var(--g400);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px;}
+.form-row{margin-bottom:5px;}
+.form-row label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--g400);font-weight:500;display:block;margin-bottom:4px;}
+.form-row input,.form-row select{width:100%;padding:5px 8px;font-size:12.5px;border-radius:var(--rxs);border:1.5px solid var(--g200);background:var(--g50);color:var(--navy);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s;}
+.form-row input:focus,.form-row select:focus{border-color:var(--navy);background:var(--white);}
+.form-row input::placeholder{color:var(--g300);}
+.checks-row{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:5px;}
+.check-toggle{padding:5px 8px;font-size:12px;border-radius:var(--rxs);border:1.5px solid var(--g200);background:var(--g50);display:flex;align-items:center;gap:6px;cursor:pointer;transition:all .15s;color:var(--g800);}
+.check-toggle.on{border-color:var(--green);background:var(--green-bg);color:var(--green);}
+.check-toggle .cb{width:14px;height:14px;border-radius:3px;border:1.5px solid var(--g300);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.check-toggle.on .cb{background:var(--green);border-color:var(--green);}
+.check-toggle.on .cb::after{content:'';display:block;width:7px;height:4px;border-left:1.5px solid white;border-bottom:1.5px solid white;transform:rotate(-45deg) translate(1px,-1px);}
+.priority-toggle{width:100%;padding:5px 8px;font-size:12px;border-radius:var(--rxs);border:1.5px solid var(--g200);background:var(--g50);display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .2s;color:var(--g800);margin-bottom:5px;}
+.priority-toggle.high{border-color:#fca5a5;background:#fef2f2;color:#b91c1c;}
+.priority-toggle .p-pill{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#fee2e2;color:#b91c1c;opacity:0;transition:opacity .2s;}
+.priority-toggle.high .p-pill{opacity:1;}
+.drag-hint{font-size:11px;color:var(--g400);text-align:center;padding:6px;border:1.5px dashed var(--g200);border-radius:var(--rxs);}
+.drag-hint span{color:var(--green);font-weight:500;}
+panel-dist{flex-direction:column;overflow-y:auto;padding:1rem 1.25rem;}
+#panel-dist{flex-direction:column;overflow-y:auto;padding:1rem 1.25rem;}
+.dist-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
+.dist-row-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--g400);font-weight:500;margin:4px 0 6px;grid-column:1/-1;}
+.dist-card{background:var(--white);border-radius:var(--r);border:2px solid var(--g200);padding:.75rem .9rem;transition:border-color .2s;}
+.dist-card.assigned{border-color:var(--green);}
+.dist-card.needs-job{border-color:var(--red);}
+.dist-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;}
+.dist-table-num{font-size:13px;font-weight:600;color:var(--g400);letter-spacing:.06em;text-transform:uppercase;}
+.dist-status-dot{width:9px;height:9px;border-radius:50%;background:var(--g200);}
+.dist-status-dot.green{background:var(--green);}
+.dist-status-dot.red{background:var(--red);}
+.dist-job{font-size:16px;font-weight:600;color:var(--navy);letter-spacing:-.3px;margin-bottom:2px;}
+.dist-batch{font-size:11px;color:var(--green);font-weight:500;}
+.dist-empty{font-size:12px;color:var(--g300);font-style:italic;margin-bottom:8px;}
+.dist-field{margin-bottom:6px;}
+.dist-field label{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--g400);font-weight:500;display:block;margin-bottom:3px;}
+.dist-complete-label{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--g400);font-weight:500;margin-bottom:4px;}
+.dist-input{width:100%;padding:6px 9px;border-radius:var(--rxs);border:1px solid var(--g200);background:var(--g50);color:var(--navy);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;}
+.dist-input:focus{border-color:var(--navy);background:var(--white);}
+.dist-select{width:100%;padding:6px 9px;border-radius:var(--rxs);border:1px solid var(--g200);background:var(--g50);color:var(--navy);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;}
+.priority-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;letter-spacing:.04em;text-transform:uppercase;}
+.priority-alert{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;margin-bottom:8px;font-size:11.5px;color:#b91c1c;font-weight:500;}
+.notif-btn{background:none;border:none;cursor:pointer;padding:4px 6px;border-radius:6px;color:rgba(255,255,255,.5);transition:all .15s;position:relative;}
+.notif-btn:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.08);}
+.notif-dot{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#f87171;border:1.5px solid var(--navy);display:none;}
+.notif-dot.active{display:block;}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--navy);color:white;padding:12px 18px;border-radius:12px;font-size:13.5px;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:9999;display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);max-width:320px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast-icon{width:28px;height:28px;border-radius:50%;background:#f87171;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.prog-bar-wrap{background:var(--white);border-bottom:1px solid var(--g200);padding:.65rem 1.5rem;flex-shrink:0;}
+.prog-meta{display:flex;justify-content:space-between;margin-bottom:5px;}
+.prog-label{font-size:12px;color:var(--g600);}
+.prog-pct{font-size:12px;font-weight:600;color:var(--navy);font-family:'DM Mono',monospace;}
+.prog-track{height:4px;background:var(--g200);border-radius:10px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--green);border-radius:10px;transition:width .4s;}
+#plater-dash{flex-direction:column;overflow-y:auto;padding:1.25rem 1.5rem;}
+.plater-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;}
+.p-card{background:var(--white);border:2px solid var(--g200);border-radius:var(--r);padding:.9rem 1rem;transition:border-color .2s;}
+.p-card.done{border-color:var(--green);}
+.p-card.priority{border-color:#f87171;background:linear-gradient(135deg,#fff5f5 0%,#fee2e2 100%);}
+.p-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.p-tnum{font-size:11px;font-weight:600;color:var(--g400);letter-spacing:.08em;text-transform:uppercase;}
+.pbadge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;}
+.pbadge.p0{background:#e8f4fd;color:#1a5f8a;}.pbadge.p1{background:#fef3e2;color:#92450a;}.pbadge.p2{background:#f0fdf4;color:#166534;}.pbadge.p3{background:#fdf4ff;color:#7e22ce;}.pbadge.p4{background:#fff1f2;color:#9f1239;}.pbadge.pX{background:var(--g100);color:var(--g400);}
+.p-job{font-size:15px;font-weight:600;color:var(--navy);margin-bottom:1px;}
+.p-nojob{font-size:12px;color:var(--g300);font-style:italic;margin-bottom:6px;}
+.p-checks{display:flex;flex-direction:column;gap:5px;margin-top:6px;}
+.p-check-row{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:7px;border:1px solid var(--g200);cursor:pointer;transition:all .15s;font-size:12.5px;color:var(--g800);}
+.p-check-row.done{background:#f0fdf4;border-color:#86efac;color:#166534;text-decoration:line-through;}
+.p-check-row.disabled{cursor:default;opacity:.55;}
+.p-cb{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--g300);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;background:var(--white);}
+.p-check-row.done .p-cb{background:var(--green);border-color:var(--green);}
+.p-check-row.done .p-cb::after{content:'';display:block;width:7px;height:4px;border-left:1.5px solid white;border-bottom:1.5px solid white;transform:rotate(-45deg) translate(1px,-1px);}
+.nomine{font-size:11px;color:var(--g300);text-align:center;padding:4px;font-style:italic;}
+.sync-indicator{font-size:10px;color:rgba(255,255,255,.4);display:flex;align-items:center;gap:4px;}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:#6ee8a0;}
+.sync-dot.syncing{background:#fbbf24;animation:pulse .8s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" class="screen active">
+  <div class="brand">
+    <div class="brand-eyebrow">UFP Site Built · Material Distribution</div>
+    <div class="brand-title">UFP <span>277</span></div>
+    <div class="brand-sub">Select your role to continue</div>
+  </div>
+  <div class="login-card">
+    <div class="card-label">I am a</div>
+    <div class="role-grid">
+      <button class="role-btn" id="btn-supervisor" onclick="selectRole('supervisor')">Supervisor</button>
+      <button class="role-btn" id="btn-plater" onclick="selectRole('plater')">Plater</button>
+    </div>
+    <div id="name-list-wrap" class="name-list" style="display:none;"></div>
+    <div class="other-input-wrap" id="other-wrap">
+      <input class="other-input" id="other-input" type="text" placeholder="Enter your name…" oninput="onOtherInput(this.value)"/>
+    </div>
+    <button class="continue-btn" id="continue-btn" onclick="goToDashboard()">Continue</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard-screen" class="screen">
+  <div class="dash-header">
+    <div>
+      <div class="dash-brand-name">UFP <span>277</span></div>
+      <div class="dash-brand-sub">Material Distribution</div>
+    </div>
+    <div class="dash-right">
+      <div class="sync-indicator" id="sync-indicator">
+        <div class="sync-dot" id="sync-dot"></div>
+        <span id="sync-label">Live</span>
+      </div>
+      <div class="dash-avatar" id="dash-avatar"></div>
+      <div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="dash-username" id="dash-username"></span>
+          <span class="dash-role-tag" id="dash-role-tag"></span>
+        </div>
+      </div>
+      <button class="notif-btn" id="notif-btn" title="Notifications" onclick="clearNotifDot()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5v2.25L2 10.25v.75h12v-.75l-1.5-2V6A4.5 4.5 0 0 0 8 1.5ZM6.5 13a1.5 1.5 0 0 0 3 0H6.5Z" fill="currentColor"/></svg>
+        <span class="notif-dot" id="notif-dot"></span>
+      </button>
+      <button class="signout-btn" onclick="signOut()">Sign out</button>
+    </div>
+  </div>
+  <div class="toast" id="toast">
+    <div class="toast-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v4l2.5 2.5" stroke="white" stroke-width="1.6" stroke-linecap="round"/><circle cx="7" cy="7" r="5.5" stroke="white" stroke-width="1.4"/></svg></div>
+    <div id="toast-msg">Priority job assigned!</div>
+  </div>
+
+  <!-- Supervisor tabs -->
+  <div id="sup-tabs" style="display:none;">
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tab-assign" onclick="switchTab('assign')">Assign</button>
+      <button class="tab-btn" id="tab-dist" onclick="switchTab('dist')">Distributions</button>
+    </div>
+    <div class="prog-bar-wrap">
+      <div class="prog-meta">
+        <span class="prog-label" id="prog-label">0 de 0 entregas completadas</span>
+        <span class="prog-pct" id="prog-pct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <!-- ASSIGN PANEL -->
+    <div class="tab-panel active" id="panel-assign">
+      <div class="shop-floor">
+        <div class="shop-floor-title">Shop Floor</div>
+        <div class="floor-grid" id="floor-grid"></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--g600);">
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block;"></span> Assigned</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block;"></span> Needs job</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--g300);display:inline-block;"></span> Idle</span>
+        </div>
+      </div>
+      <div class="job-form-panel">
+        <div class="form-title">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="#9ca3af" stroke-width="1.5"/><path d="M4 7h6M4 4.5h6M4 9.5h4" stroke="#9ca3af" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Fill up to 4 tasks, then drag each card onto a table
+        </div>
+        <div class="form-cards-wrap" id="form-cards-wrap"></div>
+      </div>
+    </div>
+
+    <!-- DISTRIBUTIONS PANEL -->
+    <div class="tab-panel" id="panel-dist">
+      <div style="display:flex;align-items:center;justify-content:flex-end;padding:.65rem 1.25rem .25rem;flex-shrink:0;">
+        <button onclick="confirmReset()" style="display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1.5px solid #fca5a5;background:#fff5f5;color:#b91c1c;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s;" onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='#fff5f5'">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 2l9 9M11 2l-9 9" stroke="#b91c1c" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Reset Board
+        </button>
+      </div>
+      <div class="dist-grid" id="dist-grid"></div>
+    </div>
+  </div>
+
+  <!-- Plater dashboard -->
+  <div id="plater-dash" style="display:none;">
+    <div class="prog-bar-wrap">
+      <div class="prog-meta">
+        <span class="prog-label" id="p-prog-label">0 de 0 entregas completadas</span>
+        <span class="prog-pct" id="p-prog-pct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="p-prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="plater-grid" id="plater-grid"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCJZJHIvnfz0pM7ATWHCEYSSn74P-XXFZY",
+  authDomain: "delivery-system-3d73e.firebaseapp.com",
+  databaseURL: "https://delivery-system-3d73e-default-rtdb.firebaseio.com",
+  projectId: "delivery-system-3d73e",
+  storageBucket: "delivery-system-3d73e.firebasestorage.app",
+  messagingSenderId: "410989095984",
+  appId: "1:410989095984:web:f6d39aea83aa5ab8a891f5",
+  measurementId: "G-WERV2NBREP"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const SUPERVISORS=['Osvaldo','Luis'];
+const PLATERS=['Luis','Angel','Juan','Alexi'];
+const PLATER_COLORS=['p0','p1','p2','p3','p4'];
+const LAYOUT=[
+  {id:4,col:1,row:1},{id:8,col:3,row:1},
+  {id:3,col:1,row:2},{id:10,col:2,row:2},{id:7,col:3,row:2},
+  {id:2,col:1,row:3},{id:9,col:2,row:3},{id:6,col:3,row:3},
+  {id:1,col:1,row:4},{id:5,col:3,row:4},
+];
+
+function emptyCard(){return{job:'',batch:'',plater:'',plates:false,speedcut:false,priority:false};}
+function emptyTable(i){return{id:i+1,job:'',batch:'',plater:'',plates:false,speedcut:false,platesAssigned:false,speedcutAssigned:false,jobs:[]};}
+
+const state={
+  role:null,user:'',
+  tables:Array.from({length:10},(_,i)=>emptyTable(i)),
+  taskCards:[emptyCard(),emptyCard(),emptyCard(),emptyCard()]
+};
+
+let selRole=null,selName=null,draggingCardIdx=null,toastTimer=null;
+const TASK_COUNT=4;
+
+// ── FIREBASE SYNC ──
+function setSyncing(v){
+  const dot=document.getElementById('sync-dot');
+  const lbl=document.getElementById('sync-label');
+  if(dot)dot.classList.toggle('syncing',v);
+  if(lbl)lbl.textContent=v?'Syncing…':'Live';
+}
+
+function pushTables(){
+  setSyncing(true);
+  // Convert jobs arrays: Firebase doesn't support arrays well, use objects keyed by index
+  const data={};
+  state.tables.forEach((t,i)=>{
+    data[`tables/t${i}`]={
+      id:t.id,
+      job:t.job||'',batch:t.batch||'',plater:t.plater||'',
+      plates:t.plates||false,speedcut:t.speedcut||false,
+      platesAssigned:t.platesAssigned||false,
+      speedcutAssigned:t.speedcutAssigned||false,
+      jobs:t.jobs.length?t.jobs.reduce((acc,j,ji)=>{acc[ji]=j;return acc;},{}) : {}
+    };
+  });
+  update(ref(db),data).then(()=>setSyncing(false)).catch(()=>setSyncing(false));
+}
+
+function listenToTables(){
+  onValue(ref(db,'tables'),snap=>{
+    const data=snap.val();
+    if(!data)return;
+    let changed=false;
+    Object.keys(data).forEach(key=>{
+      const idx=parseInt(key.replace('t',''));
+      const t=data[key];
+      // Convert jobs object back to array
+      const jobs=t.jobs?Object.values(t.jobs):[];
+      state.tables[idx]={
+        id:t.id,
+        job:t.job||'',batch:t.batch||'',plater:t.plater||'',
+        plates:t.plates||false,speedcut:t.speedcut||false,
+        platesAssigned:t.platesAssigned||false,
+        speedcutAssigned:t.speedcutAssigned||false,
+        jobs
+      };
+      changed=true;
+    });
+    if(changed){
+      if(state.role==='supervisor'){
+        renderFloor();
+        if(document.getElementById('panel-dist').classList.contains('active'))renderDistGrid();
+      } else if(state.role==='plater'){
+        renderPlaterDash();
+      }
+      renderProgress();
+      // Fire notification if any active job is priority for this plater
+      if(state.role==='plater'){
+        state.tables.forEach(t=>{
+          if(t.plater===state.user){
+            const activeJob=t.jobs.find(j=>!j.done);
+            if(activeJob&&activeJob.priority){
+              fireNotification(state.user,activeJob.job,activeJob.batch,t.id);
+            }
+          }
+        });
+      }
+    }
+  });
+}
+
+// ── LOGIN ──
+function initials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+
+window.selectRole=function(r){
+  selRole=r;selName=null;
+  document.getElementById('btn-supervisor').classList.toggle('active',r==='supervisor');
+  document.getElementById('btn-plater').classList.toggle('active',r==='plater');
+  const wrap=document.getElementById('name-list-wrap');
+  document.getElementById('other-wrap').classList.remove('visible');
+  document.getElementById('other-input').value='';
+  const names=r==='supervisor'?SUPERVISORS:[...PLATERS,'Other'];
+  wrap.style.display='flex';
+  wrap.innerHTML=names.map((n,i)=>`
+    <button class="name-btn" id="nb-${i}" onclick="selectName('${n}',${i})">
+      <div class="av">${n==='Other'?'?':initials(n)}</div>${n}
+    </button>`).join('');
+  updateContinue();
+};
+
+window.selectName=function(name,idx){
+  selName=name;
+  document.querySelectorAll('.name-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('nb-'+idx).classList.add('selected');
+  const ow=document.getElementById('other-wrap');
+  if(name==='Other'){ow.classList.add('visible');document.getElementById('other-input').focus();selName=null;}
+  else{ow.classList.remove('visible');document.getElementById('other-input').value='';}
+  updateContinue();
+};
+
+window.onOtherInput=function(v){selName=v.trim()||null;updateContinue();};
+function updateContinue(){document.getElementById('continue-btn').classList.toggle('ready',!!(selRole&&selName));}
+
+window.goToDashboard=function(){
+  if(!selRole||!selName)return;
+  state.role=selRole;state.user=selName;
+  document.getElementById('login-screen').classList.remove('active');
+  document.getElementById('dashboard-screen').classList.add('active');
+  document.getElementById('dash-avatar').textContent=initials(selName);
+  document.getElementById('dash-username').textContent=selName;
+  const tag=document.getElementById('dash-role-tag');
+  tag.textContent=selRole.charAt(0).toUpperCase()+selRole.slice(1);
+  tag.className='dash-role-tag '+selRole;
+  requestNotifPermission();
+  listenToTables();
+  if(selRole==='supervisor'){
+    document.getElementById('sup-tabs').style.display='block';
+    document.getElementById('plater-dash').style.display='none';
+    renderFloor();renderDistGrid();renderProgress();
+    buildTaskCards();
+  } else {
+    document.getElementById('sup-tabs').style.display='none';
+    document.getElementById('plater-dash').style.display='flex';
+    renderPlaterDash();
+  }
+};
+
+window.signOut=function(){
+  selRole=null;selName=null;state.role=null;state.user='';
+  ['btn-supervisor','btn-plater'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById('name-list-wrap').style.display='none';
+  document.getElementById('other-wrap').classList.remove('visible');
+  document.getElementById('continue-btn').classList.remove('ready');
+  document.getElementById('dashboard-screen').classList.remove('active');
+  document.getElementById('login-screen').classList.add('active');
+};
+
+window.switchTab=function(t){
+  document.getElementById('tab-assign').classList.toggle('active',t==='assign');
+  document.getElementById('tab-dist').classList.toggle('active',t==='dist');
+  document.getElementById('panel-assign').classList.toggle('active',t==='assign');
+  document.getElementById('panel-dist').classList.toggle('active',t==='dist');
+  if(t==='dist')renderDistGrid();
+};
+
+// ── RESET ──
+window.confirmReset=function(){
+  if(!confirm('Reset the entire board? All assignments and job history will be cleared.'))return;
+  state.tables.forEach((_,i)=>{state.tables[i]=emptyTable(i);});
+  state.taskCards=[emptyCard(),emptyCard(),emptyCard(),emptyCard()];
+  pushTables();
+  renderFloor();renderDistGrid();renderProgress();buildTaskCards();
+};
+
+// ── NOTIFICATIONS ──
+function requestNotifPermission(){
+  if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
+}
+
+function fireNotification(plater,job,batch,tableId){
+  const msg=`PRIORITY: Table ${tableId} — Job ${job}${batch?' Batch '+batch:''} needs immediate attention`;
+  const toast=document.getElementById('toast');
+  const toastMsg=document.getElementById('toast-msg');
+  if(toastMsg)toastMsg.textContent=msg;
+  if(toast){
+    toast.classList.add('show');
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>toast.classList.remove('show'),5000);
+  }
+  const dot=document.getElementById('notif-dot');
+  if(dot)dot.classList.add('active');
+  if('Notification' in window && Notification.permission==='granted'){
+    new Notification('🚨 UFP 277 — Priority Job',{body:msg,tag:'ufp277-priority',requireInteraction:true});
+  }
+}
+
+window.clearNotifDot=function(){
+  const dot=document.getElementById('notif-dot');
+  if(dot)dot.classList.remove('active');
+};
+
+// ── SHOP FLOOR ──
+function renderFloor(){
+  const grid=document.getElementById('floor-grid');
+  if(!grid)return;
+  grid.innerHTML='';
+  LAYOUT.forEach(pos=>{
+    const t=state.tables[pos.id-1];
+    const hasJob=t.job.trim()!=='';
+    const needsJob=!hasJob&&t.jobs.length>0;
+    let cls='floor-table';
+    if(hasJob)cls+=' assigned';
+    else if(needsJob)cls+=' needs-job';
+    const el=document.createElement('div');
+    el.className=cls;el.style.gridColumn=pos.col;el.style.gridRow=pos.row;
+    el.innerHTML=`<div class="tnum">${t.id}</div>
+      ${hasJob?`<div class="tjob">${t.job}${t.batch?' · '+t.batch:''}</div><div class="tplater">${t.plater}</div>`:''}`;
+    el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drop-hover');});
+    el.addEventListener('dragleave',()=>el.classList.remove('drop-hover'));
+    el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drop-hover');dropOnTable(t.id);});
+    grid.appendChild(el);
+  });
+}
+
+// ── TASK CARDS ──
+function buildTaskCards(){
+  const wrap=document.getElementById('form-cards-wrap');
+  if(!wrap)return;
+  wrap.innerHTML=Array.from({length:TASK_COUNT},(_,i)=>`
+    <div class="form-card${state.taskCards[i].job?' has-job':''}" id="fc-${i}" draggable="true">
+      <div class="card-num">Task ${i+1}</div>
+      <div class="form-row"><label>Job #</label>
+        <input type="text" placeholder="e.g. 4821" value="${state.taskCards[i].job}"
+          oninput="updateCard(${i},'job',this.value)"/>
+      </div>
+      <div class="form-row"><label>Batch</label>
+        <input type="text" placeholder="e.g. A" maxlength="4" value="${state.taskCards[i].batch}"
+          style="text-transform:uppercase;"
+          oninput="this.value=this.value.toUpperCase();updateCard(${i},'batch',this.value)"/>
+      </div>
+      <div class="form-row"><label>Plater</label>
+        <select onchange="updateCard(${i},'plater',this.value)">
+          <option value="">— plater —</option>
+          ${PLATERS.map(p=>`<option${state.taskCards[i].plater===p?' selected':''}>${p}</option>`).join('')}
+        </select>
+      </div>
+      <div class="checks-row">
+        <div class="check-toggle${state.taskCards[i].plates?' on':''}" onclick="toggleCardCheck(${i},'plates')">
+          <div class="cb"></div> Plates
+        </div>
+        <div class="check-toggle${state.taskCards[i].speedcut?' on':''}" onclick="toggleCardCheck(${i},'speedcut')">
+          <div class="cb"></div> Speed cut
+        </div>
+      </div>
+      <div class="priority-toggle${state.taskCards[i].priority?' high':''}" onclick="toggleCardPriority(${i})">
+        <span style="font-size:12px;">Priority</span>
+        <span class="p-pill">HIGH</span>
+      </div>
+      <div class="drag-hint" style="margin-top:6px;font-size:11px;">Drag → drop on table</div>
+    </div>`).join('');
+  for(let i=0;i<TASK_COUNT;i++){
+    const el=document.getElementById('fc-'+i);
+    el.addEventListener('dragstart',e=>{draggingCardIdx=i;el.classList.add('dragging');e.dataTransfer.effectAllowed='copy';});
+    el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+  }
+}
+
+window.updateCard=function(i,field,val){
+  state.taskCards[i][field]=val;
+  const el=document.getElementById('fc-'+i);
+  if(el&&field==='job')el.classList.toggle('has-job',!!val);
+};
+window.toggleCardCheck=function(i,field){state.taskCards[i][field]=!state.taskCards[i][field];buildTaskCards();};
+window.toggleCardPriority=function(i){state.taskCards[i].priority=!state.taskCards[i].priority;buildTaskCards();};
+
+function syncActiveFromJobs(t){
+  const active=t.jobs.find(j=>!j.done)||null;
+  t.job=active?active.job:'';t.batch=active?active.batch:'';
+  t.plater=active?active.plater:'';
+  t.plates=active?active.plates:false;t.speedcut=active?active.speedcut:false;
+  t.platesAssigned=active?active.platesAssigned:false;
+  t.speedcutAssigned=active?active.speedcutAssigned:false;
+}
+
+function dropOnTable(tableId){
+  const ci=draggingCardIdx;
+  if(ci===null||ci===undefined)return;
+  const card=state.taskCards[ci];
+  if(!card.job.trim()){alert('Please enter a Job # in this task card before dropping.');draggingCardIdx=null;return;}
+  const t=state.tables[tableId-1];
+  const newJob={job:card.job.trim(),batch:card.batch.trim(),plater:card.plater,
+    platesAssigned:card.plates,speedcutAssigned:card.speedcut,
+    plates:false,speedcut:false,priority:card.priority,done:false,ts:Date.now()};
+  t.jobs.push(newJob);
+  syncActiveFromJobs(t);
+  if(newJob.priority)fireNotification(newJob.plater,newJob.job,newJob.batch,t.id);
+  state.taskCards[ci]=emptyCard();
+  draggingCardIdx=null;
+  pushTables();
+  renderFloor();renderDistGrid();renderProgress();buildTaskCards();
+}
+
+// ── DISTRIBUTIONS ──
+function renderDistGrid(){
+  const grid=document.getElementById('dist-grid');
+  if(!grid)return;
+  function cardHtml(t){
+    const hasActive=t.job.trim()!=='';
+    const hasAny=t.jobs.length>0;
+    const needsJob=!hasActive&&hasAny;
+    let cardCls='dist-card';
+    if(hasActive)cardCls+=' assigned';
+    else if(needsJob)cardCls+=' needs-job';
+    const dotCls=hasActive?'green':needsJob?'red':'';
+    const jobsHtml=t.jobs.length?`
+      <div style="margin-top:8px;border-top:1px solid var(--g200);padding-top:7px;">
+        <div class="dist-complete-label" style="margin-bottom:5px;">All jobs (${t.jobs.length})</div>
+        ${t.jobs.map((j,ji)=>`
+          <div style="background:${j.done?'var(--g50)':j.priority?'#fff5f5':'var(--white)'};border:1.5px solid ${j.done?'var(--g200)':j.priority?'#fca5a5':'#c8e6d4'};border-radius:8px;padding:8px 10px;margin-bottom:6px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:4px;">
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span style="font-size:14px;font-weight:600;color:${j.done?'var(--g400)':j.priority?'#b91c1c':'var(--navy)'};">${j.job}</span>
+                ${j.batch?`<span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:20px;background:${j.priority?'#fee2e2':'#e8f5ee'};color:${j.priority?'#b91c1c':'var(--green)'};">Batch ${j.batch}</span>`:''}
+                ${j.priority&&!j.done?`<span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:20px;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">HIGH</span>`:''}
+              </div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <span style="font-size:10px;padding:2px 7px;border-radius:20px;background:${j.done?'var(--g200)':'#d1fae5'};color:${j.done?'var(--g600)':'#065f46'};">${j.done?'Done':'Active'}</span>
+                ${!j.done?`<button onclick="setPriorityOnJob(${t.id-1},${ji},${!j.priority})" style="font-size:10px;padding:2px 7px;border-radius:6px;border:1px solid ${j.priority?'#fca5a5':'var(--g300)'};background:${j.priority?'#fee2e2':'none'};cursor:pointer;color:${j.priority?'#b91c1c':'var(--g600)'};font-family:'DM Sans',sans-serif;">${j.priority?'★ High':'Priority'}</button>`:''}
+                ${!j.done?`<button onclick="markJobDone(${t.id-1},${ji})" style="font-size:10px;padding:2px 7px;border-radius:6px;border:1px solid var(--g300);background:none;cursor:pointer;color:var(--g600);font-family:'DM Sans',sans-serif;">Complete</button>`:''}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+              <span style="font-size:10px;color:var(--g400);text-transform:uppercase;letter-spacing:.08em;min-width:42px;">Plater</span>
+              <span style="font-size:12px;color:var(--navy);font-weight:500;">${j.plater||'—'}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+              <span style="font-size:10px;color:var(--g400);text-transform:uppercase;letter-spacing:.08em;min-width:42px;">Assign</span>
+              <div style="display:flex;gap:4px;">
+                <div onclick="${!j.done?`assignToggle(${t.id-1},${ji},'platesAssigned')`:''}"
+                  style="font-size:11px;padding:3px 9px;border-radius:6px;cursor:${j.done?'default':'pointer'};
+                  border:1.5px solid ${j.platesAssigned?'#3b82f6':'var(--g200)'};
+                  background:${j.platesAssigned?'#eff6ff':'var(--g50)'};
+                  color:${j.platesAssigned?'#1d4ed8':'var(--g400)'};font-weight:${j.platesAssigned?'500':'400'};">
+                  ${j.platesAssigned?'✓':'○'} Plates
+                </div>
+                <div onclick="${!j.done?`assignToggle(${t.id-1},${ji},'speedcutAssigned')`:''}"
+                  style="font-size:11px;padding:3px 9px;border-radius:6px;cursor:${j.done?'default':'pointer'};
+                  border:1.5px solid ${j.speedcutAssigned?'#3b82f6':'var(--g200)'};
+                  background:${j.speedcutAssigned?'#eff6ff':'var(--g50)'};
+                  color:${j.speedcutAssigned?'#1d4ed8':'var(--g400)'};font-weight:${j.speedcutAssigned?'500':'400'};">
+                  ${j.speedcutAssigned?'✓':'○'} Speed cut
+                </div>
+              </div>
+            </div>
+            ${(j.platesAssigned||j.speedcutAssigned)?`
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:10px;color:var(--g400);text-transform:uppercase;letter-spacing:.08em;min-width:42px;">Done</span>
+              <div style="display:flex;gap:4px;">
+                ${j.platesAssigned?`<span style="font-size:11px;padding:3px 9px;border-radius:6px;border:1.5px solid ${j.plates?'#a7d9b8':'var(--g200)'};background:${j.plates?'var(--green-bg)':'var(--g50)'};color:${j.plates?'var(--green)':'var(--g300)'};">${j.plates?'✓ Plates':'– Plates'}</span>`:''}
+                ${j.speedcutAssigned?`<span style="font-size:11px;padding:3px 9px;border-radius:6px;border:1.5px solid ${j.speedcut?'#a7d9b8':'var(--g200)'};background:${j.speedcut?'var(--green-bg)':'var(--g50)'};color:${j.speedcut?'var(--green)':'var(--g300)'};">${j.speedcut?'✓ Speed cut':'– Speed cut'}</span>`:''}
+              </div>
+            </div>`:''}
+          </div>`).join('')}
+      </div>`:'';
+    return `<div class="${cardCls}">
+      <div class="dist-card-head">
+        <span class="dist-table-num">Table ${t.id}</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          ${hasAny?`<span style="font-size:10px;color:var(--g400);">${t.jobs.length} job${t.jobs.length!==1?'s':''}</span>`:''}
+          <span class="dist-status-dot ${dotCls}"></span>
+        </div>
+      </div>
+      ${hasActive?`
+        <div class="dist-job">${t.job}</div>
+        ${t.batch?`<div class="dist-batch">Batch ${t.batch}</div>`:''}
+        <div style="margin:5px 0 3px;">
+          <div class="dist-field"><label>Plater</label>
+            <select class="dist-select" onchange="updateActiveField(${t.id-1},'plater',this.value)">
+              <option value="">— assign —</option>
+              ${PLATERS.map(p=>`<option${t.plater===p?' selected':''}>${p}</option>`).join('')}
+            </select>
+          </div>
+        </div>`:`<div class="dist-empty">${needsJob?'Needs new job':'No job assigned'}</div>`}
+      ${jobsHtml}
+    </div>`;
+  }
+  const row1=state.tables.slice(0,5).map(t=>cardHtml(t)).join('');
+  const row2=state.tables.slice(5,10).map(t=>cardHtml(t)).join('');
+  grid.innerHTML=`<div class="dist-row-label">Tables 1 – 5</div>${row1}<div class="dist-row-label" style="margin-top:8px;">Tables 6 – 10</div>${row2}`;
+}
+
+window.updateActiveField=function(i,field,val){
+  const t=state.tables[i];t[field]=val;
+  const activeJob=t.jobs.find(j=>!j.done);
+  if(activeJob)activeJob[field]=val;
+  pushTables();renderFloor();renderProgress();
+};
+
+window.assignToggle=function(i,ji,field){
+  const t=state.tables[i];
+  if(!t.jobs[ji])return;
+  t.jobs[ji][field]=!t.jobs[ji][field];
+  const active=t.jobs.find(j=>!j.done);
+  if(active){t.platesAssigned=active.platesAssigned;t.speedcutAssigned=active.speedcutAssigned;}
+  pushTables();renderDistGrid();renderFloor();renderProgress();renderPlaterDash();
+};
+
+window.setPriorityOnJob=function(tableIdx,jobIdx,val){
+  const t=state.tables[tableIdx];
+  const j=t.jobs[jobIdx];
+  if(!j)return;
+  j.priority=val;
+  if(!j.done)t.priority=val;
+  if(val)fireNotification(j.plater,j.job,j.batch,t.id);
+  pushTables();renderDistGrid();renderFloor();renderPlaterDash();
+};
+
+window.markJobDone=function(i,ji){
+  const t=state.tables[i];
+  t.jobs[ji].done=true;
+  syncActiveFromJobs(t);
+  pushTables();renderDistGrid();renderFloor();renderProgress();
+};
+
+// ── PROGRESS ──
+function renderProgress(){
+  const assigned=state.tables.filter(t=>t.job&&t.plater);
+  let total=0,done=0;
+  assigned.forEach(t=>{
+    if(t.platesAssigned){total++;if(t.plates)done++;}
+    if(t.speedcutAssigned){total++;if(t.speedcut)done++;}
+  });
+  const pct=total?Math.round(done/total*100):0;
+  ['prog-fill','p-prog-fill'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.width=pct+'%';});
+  ['prog-label','p-prog-label'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=`${done} de ${total} entregas completadas`;});
+  ['prog-pct','p-prog-pct'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=pct+'%';});
+}
+
+// ── PLATER DASH ──
+function renderPlaterDash(){
+  const tables=state.tables.filter(t=>t.plater===state.user);
+  const grid=document.getElementById('plater-grid');
+  if(!grid)return;
+  if(!tables.length){
+    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:3rem 1rem;color:var(--g400);font-size:14px;">No tienes mesas asignadas aún. Regresa cuando un supervisor te asigne tus mesas.</div>';
+    renderProgress();return;
+  }
+  grid.innerHTML=tables.map(t=>{
+    const hasJob=t.job.trim()!=='';
+    const canCheck=hasJob;
+    const pIdx=PLATERS.indexOf(t.plater);
+    const pClass=t.plater?PLATER_COLORS[pIdx>=0?pIdx:4]:'pX';
+    const allDone=hasJob&&t.plates&&t.speedcut;
+    const mkCheck=(assignedField,doneField,label)=>{
+      const isAssigned=t[assignedField]||t.jobs.find(j=>!j.done)?.[assignedField];
+      if(!isAssigned)return '';
+      const isDone=t[doneField];
+      const cls='p-check-row'+(isDone?' done':'')+(canCheck?'':' disabled');
+      const onclick=canCheck?`onclick="platerToggle(${t.id-1},'${doneField}')"`:''
+      return `<div class="${cls}" ${onclick}><div class="p-cb"></div><span>${label}</span></div>`;
+    };
+    const activeJob=t.jobs.find(j=>!j.done);
+    const isPriority=!!(activeJob&&activeJob.priority);
+    return `<div class="p-card${allDone?' done':''}${isPriority?' priority':''}">
+      <div class="p-card-head">
+        <span class="p-tnum">Table ${t.id}</span>
+        <div style="display:flex;align-items:center;gap:5px;">
+          ${isPriority?`<span class="priority-badge">HIGH</span>`:''}
+          <span class="pbadge ${pClass}">${t.plater||'Unassigned'}</span>
+        </div>
+      </div>
+      ${isPriority?`<div class="priority-alert">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 2L11.5 11H1.5L6.5 2Z" stroke="#b91c1c" stroke-width="1.3"/><path d="M6.5 5.5v2.5M6.5 9.5v.5" stroke="#b91c1c" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Prioridad — entrega inmediata
+      </div>`:''}
+      ${hasJob
+        ?`<div class="p-job" style="${isPriority?'color:#b91c1c':''}">${t.job}${t.batch?` – <span style="font-weight:400;color:${isPriority?'#ef4444':'var(--green)'}">${t.batch}</span>`:''}</div>`
+        :`<div class="p-nojob">Sin trabajo asignado</div>`}
+      <div class="p-checks">
+        ${mkCheck('platesAssigned','plates','Placas')}
+        ${mkCheck('speedcutAssigned','speedcut','Speedcut')}
+      </div>
+    </div>`;
+  }).join('');
+  renderProgress();
+}
+
+window.platerToggle=function(i,field){
+  const t=state.tables[i];
+  t[field]=!t[field];
+  const activeJob=t.jobs.find(j=>!j.done);
+  if(activeJob)activeJob[field]=t[field];
+  pushTables();renderPlaterDash();renderFloor();renderProgress();
+  if(document.getElementById('panel-dist')?.classList.contains('active'))renderDistGrid();
+};
+</script>
+</body>
+</html>
